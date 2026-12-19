@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08172b">
+<title>GLOBAL PRIVATE BANK | Account Portal</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="monogram">G</div><div><strong>GLOBAL PRIVATE BANK</strong><small>PRIVATE ACCOUNT PORTAL</small></div></div>
+  <div class="top-actions"><span id="session-label">Secure account portal</span><button id="logout" class="outline hidden">Sign out</button></div>
+</header>
+<main class="container">
+  <div class="disclosure"><b>Prototype disclosure:</b> GPB is currently a software simulator. Balances and credits are illustrative only. No deposits are held and no real transfers or withdrawals are made.</div>
+
+  <section id="auth-view" class="auth-layout">
+    <div class="intro"><p class="eyebrow">PRIVATE BANKING EXPERIENCE</p><h1>Clarity, security<br>and control.</h1><p>Access your account portal or sign in to the private administration area.</p><div class="gold-rule"></div><p class="tiny">Navy blue &amp; gold · Secure sign-in powered by Supabase</p></div>
+    <div class="card auth-card">
+      <h2>Sign in</h2><p class="muted">Use the email address and password associated with your account.</p>
+      <form id="login-form">
+        <label>Email address<input id="email" type="email" autocomplete="username" required></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary full" type="submit">Sign in securely</button>
+      </form>
+      <p class="tiny muted">Customer accounts are created by an authorised administrator. Contact the platform through its independently verified support channel if you need access.</p>
+      <p id="auth-message" class="message" role="status"></p>
+    </div>
+  </section>
+
+  <section id="app-view" class="hidden">
+    <div class="page-heading"><div><p class="eyebrow">ACCOUNT OVERVIEW</p><h1 id="welcome">Welcome</h1><p class="muted">Your account information and service requests.</p></div><span class="secure-tag">◆ Secure session</span></div>
+    <div class="dashboard-grid">
+      <article class="balance-card">
+        <p class="eyebrow light">SIMULATED ACCOUNT BALANCE</p><div class="balance" id="balance">$0.00</div>
+        <p class="light-sub">Illustrative ledger balance only · Not money held on deposit</p>
+        <div class="account-meta"><div>ACCOUNT REFERENCE<strong id="account-number">Not assigned</strong></div><div>ACCOUNT STATUS<strong id="account-status">—</strong></div></div>
+      </article>
+      <article class="card">
+        <h2>Account services</h2>
+        <div class="service"><span class="service-icon">⇧</span><div><b>Transfer request</b><small>Submit a request for review; no funds move.</small></div></div>
+        <div class="service"><span class="service-icon">▤</span><div><b>Activity and ledger</b><small>Review recorded account entries.</small></div></div>
+        <div class="service"><span class="service-icon">◇</span><div><b>Verification</b><small>Follow genuine identity and security checks.</small></div></div>
+      </article>
+    </div>
+    <div class="content-grid">
+      <article class="card">
+        <div class="card-head"><h2>Transfer request</h2><span class="pill">Request only</span></div>
+        <form id="transfer-form">
+          <label>Beneficiary name<input id="beneficiary" required maxlength="100"></label>
+          <label>Beneficiary account / reference<input id="beneficiary-ref" required maxlength="120"></label>
+          <div class="two"><label>Amount<input id="transfer-amount" type="number" min="0.01" step="0.01" required></label><label>Currency<select id="currency"><option>USD</option><option>GHS</option><option>EUR</option><option>GBP</option><option>NGN</option></select></label></div>
+          <label>Reason / note<textarea id="transfer-note" rows="2" maxlength="300"></textarea></label>
+          <button class="primary" type="submit">Submit transfer request</button>
+        </form><p id="transfer-message" class="message" role="status"></p>
+      </article>
+      <article class="card">
+        <h2>Recent account activity</h2><div id="ledger-list" class="empty">No ledger activity recorded.</div>
+        <h2 class="spaced">Your transfer requests</h2><div id="transfer-list" class="empty">No transfer requests.</div>
+      </article>
+    </div>
+    <section id="admin-panel" class="card admin hidden">
+      <div class="card-head"><div><p class="eyebrow">RESTRICTED AREA</p><h2>Administrator console</h2></div><span class="pill gold-pill">Admin access</span></div>
+      <p class="muted">Create customer accounts and record simulation-only credits. These controls do not accept or move real money.</p>
+      <div class="content-grid">
+        <form id="create-customer-form">
+          <h3>Create customer login</h3>
+          <label>Customer full name<input id="new-name" required maxlength="120"></label>
+          <label>Customer email<input id="new-email" type="email" required></label>
+          <label>Temporary setup password<input id="new-password" type="password" minlength="12" required><small class="hint">Use a strong one-time password and arrange secure reset. Never send credentials in plain text.</small></label>
+          <button class="primary" type="submit">Create customer account</button>
+          <p id="create-message" class="message" role="status"></p>
+        </form>
+        <form id="credit-form">
+          <h3>Add simulated credit</h3>
+          <label>Customer account<select id="credit-account" required><option value="">Choose an account</option></select></label>
+          <label>Amount<input id="credit-amount" type="number" min="0.01" step="0.01" required></label>
+          <label>Currency<select id="credit-currency"><option>USD</option><option>GHS</option><option>EUR</option><option>GBP</option><option>NGN</option></select></label>
+          <label>Reason<input id="credit-note" maxlength="200" required></label>
+          <button class="gold-button" type="submit">Record simulated credit</button>
+          <p id="credit-message" class="message" role="status"></p>
+        </form>
+      </div>
+      <div class="admin-list"><h3>Customer accounts</h3><div id="customer-list" class="empty">Loading accounts…</div></div>
+    </section>
+  </section>
+  <div id="global-message" class="global-message" role="status"></div>
+</main>
+<footer>© <span id="year"></span> GLOBAL PRIVATE BANK · Software prototype · Not a bank or deposit-taking institution</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script><script src="app.js"></script>
+</body></html>

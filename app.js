@@ -70,11 +70,32 @@
   });
   $('credit-form').addEventListener('submit',async e=>{
     e.preventDefault();say('credit-message','Recording simulated credit…');
-    const {data,error}=await client.functions.invoke('admin-add-simulated-credit',{body:{account_id:$('credit-account').value,amount:Number($('credit-amount').value),currency:$('credit-currency').value,description:$('credit-note').value.trim()}});
-    if(error){say('credit-message',error.message,true);return;}
-    say('credit-message','Simulated credit recorded. It is not real money and cannot be withdrawn.');
-    $('credit-form').reset();await refresh();
-  });
+    
+const { data, error } = await client.rpc('admin_add_simulated_credit', {
+  p_account_id: $('credit-account').value,
+  p_amount: Number($('credit-amount').value),
+  p_currency: $('credit-currency').value,
+  p_description: $('credit-note').value.trim()
+});
+
+if (error) {
+  say('credit-message', error.message, true);
+  return;
+}
+
+if (!data || !data.success) {
+  say('credit-message', 'Simulated credit could not be recorded.', true);
+  return;
+}
+
+say(
+  'credit-message',
+  'Simulated credit recorded successfully. This is not real money and cannot be withdrawn.'
+);
+
+$('credit-form').reset();
+await refresh();
+
   client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>sessionChanged(session),0);});
   client.auth.getSession().then(({data})=>sessionChanged(data.session));
 })();

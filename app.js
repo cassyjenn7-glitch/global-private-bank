@@ -375,9 +375,40 @@
     }
   });
 
+  function updateWithdrawalMethod() {
+    const method = $("withdraw-method").value;
+    const bankFields = $("withdraw-bank-fields");
+    const mobileFields = $("withdraw-mobile-fields");
+    bankFields.classList.toggle("hidden", method !== "bank");
+    mobileFields.classList.toggle("hidden", method !== "mobile");
+    ["withdraw-bank-name", "withdraw-bank", "withdraw-bank-account"].forEach(id => {
+      $(id).required = method === "bank";
+    });
+    ["withdraw-mobile-name", "withdraw-mobile-number"].forEach(id => {
+      $(id).required = method === "mobile";
+    });
+  }
+
+  $("withdraw-method").addEventListener("change", updateWithdrawalMethod);
+  updateWithdrawalMethod();
+
   $("withdraw-form").addEventListener("submit", event => {
     event.preventDefault();
-    say("withdraw-message", "Deposit and transfer services are currently undergoing development. For more information, please contact our customer support team.");
+    const amount = Number($("withdraw-amount").value);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+      say("withdraw-message", "Enter a valid withdrawal amount.", true);
+      $("withdraw-amount").focus();
+      return;
+    }
+
+    // Withdrawal details are used only to complete the on-screen form flow.
+    // No bank or mobile-money request is sent and no account balance is changed.
+    $("withdraw-message").innerHTML =
+      '<strong>Withdrawal rejected</strong><p>Withdrawal rejected, please contact the bank for more information. Thank you.</p>' +
+      '<p><a href="mailto:privatebankglobal@gmail.com?subject=GLOBAL%20PRIVATE%20BANK%20Customer%20Support">privatebankglobal@gmail.com</a></p>';
+    $("withdraw-message").classList.remove("error");
+    $("withdraw-form").reset();
+    updateWithdrawalMethod();
   });
 
   $("transfer-form").addEventListener("submit", async event => {

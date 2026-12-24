@@ -158,11 +158,40 @@
         <article id="withdraw-card" class="panel service-panel">
           <div class="section-heading"><div><p class="eyebrow">ACCOUNT SERVICES</p><h2>Withdraw funds</h2></div><span class="section-icon">↓</span></div>
           <form id="withdraw-form" class="form-stack" novalidate>
-            <label>Withdrawal amount<input id="withdraw-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
-            <label>Currency<select id="withdraw-currency"><option>USD</option><option>GHS</option><option>EUR</option><option>GBP</option><option>NGN</option></select></label>
-            <button class="button button-primary" type="submit">Continue</button>
+            <label>Withdrawal method
+              <select id="withdraw-method" required>
+                <option value="bank">Bank transfer</option>
+                <option value="mobile">Mobile money</option>
+              </select>
+            </label>
+            <div id="withdraw-bank-fields" class="form-stack">
+              <h3>Bank account details</h3>
+              <label>Account holder's name<input id="withdraw-bank-name" maxlength="120" autocomplete="name" placeholder="Name on bank account" required></label>
+              <label>Bank name<input id="withdraw-bank" maxlength="120" placeholder="Enter bank name" required></label>
+              <label>Bank account number<input id="withdraw-bank-account" maxlength="64" inputmode="numeric" autocomplete="off" placeholder="Enter account number" required></label>
+              <label>Branch <span class="optional">Optional</span><input id="withdraw-bank-branch" maxlength="120" placeholder="Bank branch"></label>
+            </div>
+            <div id="withdraw-mobile-fields" class="form-stack hidden">
+              <h3>Mobile money details</h3>
+              <label>Account holder's name<input id="withdraw-mobile-name" maxlength="120" autocomplete="name" placeholder="Registered account name"></label>
+              <label>Mobile network
+                <select id="withdraw-network">
+                  <option value="MTN">MTN Mobile Money</option>
+                  <option value="Telecel">Telecel Cash</option>
+                  <option value="AT">AT Money</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>Mobile money number<input id="withdraw-mobile-number" type="tel" maxlength="32" autocomplete="tel" placeholder="Enter mobile money number"></label>
+            </div>
+            <div class="form-row">
+              <label>Withdrawal amount<input id="withdraw-amount" type="number" min="0.01" max="1000000" step="0.01" placeholder="0.00" required></label>
+              <label>Currency<select id="withdraw-currency"><option>USD</option><option>GHS</option><option>EUR</option><option>GBP</option><option>NGN</option></select></label>
+            </div>
+            <p class="hint">Submitting this form does not transfer or deduct funds. Withdrawal requests are not processed through this portal.</p>
+            <button class="button button-primary" type="submit">Submit withdrawal request</button>
           </form>
-          <p id="withdraw-message" class="message" role="status" aria-live="polite"></p>
+          <div id="withdraw-message" class="message" role="status" aria-live="polite"></div>
         </article>
       </div>
 

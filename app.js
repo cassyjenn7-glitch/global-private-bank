@@ -41,6 +41,7 @@
   let ledgerCache = [];
   let handlingSession = false;
   let recoveryMode = false;
+  let withdrawalAccessEnabled = false;
 
   function showApp(isSignedIn) {
     $("auth-view").classList.toggle("hidden", isSignedIn);
@@ -101,6 +102,38 @@
     else $("auth-view").classList.remove("hidden");
   }
 
+  function setWithdrawalAccess(enabled, message = "") {
+    withdrawalAccessEnabled = Boolean(enabled);
+    const form = $("withdraw-form");
+    if (form) form.classList.toggle("hidden", !withdrawalAccessEnabled);
+    const messageNode = $("withdraw-message");
+    if (messageNode) {
+      messageNode.textContent = message || "";
+      messageNode.classList.remove("error");
+    }
+  }
+
+  async function refreshWithdrawalAccess() {
+    setWithdrawalAccess(false, "Checking withdrawal access…");
+    if (!currentAccount) {
+      setWithdrawalAccess(false, "Withdrawal access is not enabled for this account. Please contact customer support.");
+      return;
+    }
+    const { data, error } = await client
+      .from("withdrawal_access")
+      .select("enabled")
+      .eq("account_id", currentAccount.id)
+      .maybeSingle();
+
+    if (error) {
+      setWithdrawalAccess(false, "Withdrawal access could not be verified. Please contact customer support.");
+      console.error("Withdrawal access lookup failed:", error.message);
+      return;
+    }
+    if (data?.enabled === true) setWithdrawalAccess(true);
+    else setWithdrawalAccess(false, "Withdrawal access is not enabled for this account. Please contact customer support.");
+  }
+
   async function refreshAccount() {
     if (!currentUser) return;
 
@@ -135,11 +168,13 @@
       $("balance").textContent = money(0, "USD");
       $("ledger-list").innerHTML = '<div class="empty-state">No account has been assigned to this login yet.</div>';
       ledgerCache = [];
+      setWithdrawalAccess(false, "Withdrawal access is not enabled for this account. Please contact customer support.");
       say("global-message", "Your login is active, but an account has not yet been assigned.", false);
       if (profile.role === "admin") await loadAdmin();
       return;
     }
 
+    await refreshWithdrawalAccess();
     $("account-number").textContent = currentAccount.account_ref;
     $("account-status").textContent = currentAccount.status;
     $("account-currency").textContent = currentAccount.currency;
@@ -186,17 +221,36 @@
       return;
     }
 
+    const { data: permissions, error: permissionError } = await client
+      .from("withdrawal_access").select("account_id,enabled");
+    const permissionMap = new Map((permissions || []).map(row => [row.account_id, row.enabled === true]));
+
     $("credit-account").innerHTML = '<option value="">Choose an account</option>' +
       (accounts || []).map(account =>
         `<option value="${escapeHtml(account.account_id)}">${escapeHtml(account.full_name)} · ${escapeHtml(account.account_ref)}</option>`
       ).join("");
 
-    $("customer-list").innerHTML = accounts?.length ? accounts.map(account => `
-      <div class="activity-row">
-        <div class="activity-main"><div class="activity-title">${escapeHtml(account.full_name)}</div>
-        <div class="activity-sub">${escapeHtml(account.email || "")} · ${escapeHtml(account.account_ref)}</div></div>
-        <span class="pill">${escapeHtml(account.status || "active")}</span>
-      </div>`).join("") : '<div class="empty-state">No customer accounts are listed yet.</div>';
+    const permissionWarning = permissionError
+      ? `<div class="error">Could not read withdrawal permissions: ${escapeHtml(permissionError.message)}</div>`
+      : "";
+
+    $("customer-list").innerHTML = permissionWarning + (accounts?.length ? accounts.map(account => {
+      const enabled = permissionMap.get(account.account_id) === true;
+      return `
+        <div class="activity-row">
+          <div class="activity-main">
+            <div class="activity-title">${escapeHtml(account.full_name)}</div>
+            <div class="activity-sub">${escapeHtml(account.email || "")} · ${escapeHtml(account.account_ref)}</div>
+            <div class="activity-sub">Withdrawal access: <strong>${enabled ? "Enabled" : "Disabled"}</strong></div>
+          </div>
+          <div class="activity-actions">
+            <span class="pill">${escapeHtml(account.status || "active")}</span>
+            <button type="button" class="secondary-button" data-withdrawal-account="${escapeHtml(account.account_id)}" data-withdrawal-enabled="${enabled ? "true" : "false"}" ${permissionError ? "disabled" : ""}>
+              ${enabled ? "Revoke access" : "Grant access"}
+            </button>
+          </div>
+        </div>`;
+    }).join("") : '<div class="empty-state">No customer accounts are listed yet.</div>');
   }
 
   async function handleSession(session) {
@@ -207,6 +261,8 @@
       if (!currentUser) {
         currentProfile = null;
         currentAccount = null;
+        withdrawalAccessEnabled = false;
+        $("withdraw-form").classList.add("hidden");
         ledgerCache = [];
         $("session-label").textContent = "Secure account portal";
         showApp(false);
@@ -397,10 +453,17 @@
   }
 
   $("withdraw-method").addEventListener("change", updateWithdrawalMethod);
+  $("withdraw-form").classList.add("hidden");
+  setWithdrawalAccess(false, "Withdrawal access is not enabled for this account. Please contact customer support.");
   updateWithdrawalMethod();
 
   $("withdraw-form").addEventListener("submit", event => {
     event.preventDefault();
+    if (!currentAccount || withdrawalAccessEnabled !== true) {
+      setWithdrawalAccess(false, "Withdrawal access is not enabled for this account. Please contact customer support.");
+      return;
+    }
+
     const amount = Number($("withdraw-amount").value);
     if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
       say("withdraw-message", "Enter a valid withdrawal amount.", true);
@@ -408,8 +471,8 @@
       return;
     }
 
-    // Withdrawal details are used only to complete the on-screen form flow.
-    // No bank or mobile-money request is sent and no account balance is changed.
+    // This is only the existing on-screen rejection flow. No request is sent,
+    // no external payment is made, and no account balance or ledger is changed.
     $("withdraw-message").innerHTML =
       '<strong>Withdrawal rejected</strong><p>Withdrawal rejected, please contact the bank for more information. Thank you.</p>' +
       '<p><a href="mailto:privatebankglobal@gmail.com?subject=GLOBAL%20PRIVATE%20BANK%20Customer%20Support">privatebankglobal@gmail.com</a></p>';
@@ -455,6 +518,42 @@
       await refreshAccount();
     } finally {
       if (button) button.disabled = false;
+    }
+  });
+
+  $("customer-list").addEventListener("click", async event => {
+    const button = event.target.closest("[data-withdrawal-account]");
+    if (!button) return;
+    if (currentProfile?.role !== "admin") {
+      say("global-message", "Administrator access is required to change withdrawal permissions.", true);
+      return;
+    }
+
+    const accountId = button.dataset.withdrawalAccount;
+    const nextEnabled = button.dataset.withdrawalEnabled !== "true";
+    button.disabled = true;
+    try {
+      const { data, error } = await client.rpc("admin_set_withdrawal_access", {
+        p_account_id: accountId,
+        p_enabled: nextEnabled
+      });
+      if (error) {
+        say("global-message", error.message || "Could not update withdrawal access.", true);
+        return;
+      }
+      if (!data?.success) {
+        say("global-message", data?.message || "Could not update withdrawal access.", true);
+        return;
+      }
+      say("global-message", nextEnabled
+        ? "Withdrawal access granted for the selected account."
+        : "Withdrawal access revoked for the selected account.");
+      await loadAdmin();
+      if (currentAccount?.id === accountId) await refreshWithdrawalAccess();
+    } catch (error) {
+      say("global-message", error.message || "Could not update withdrawal access.", true);
+    } finally {
+      button.disabled = false;
     }
   });
 

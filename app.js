@@ -33,6 +33,7 @@
   let currentAccount = null;
   let ledgerCache = [];
   let handlingSession = false;
+  let recoveryMode = false;
 
   function showApp(isSignedIn) {
     $("auth-view").classList.toggle("hidden", isSignedIn);
@@ -205,6 +206,14 @@
         return;
       }
       $("session-label").textContent = currentUser.email || "Signed in";
+      if (recoveryMode) {
+        showApp(false);
+        $("password-reset-panel").classList.remove("hidden");
+        $("login-form").classList.add("hidden");
+        $("forgot-password-button").classList.add("hidden");
+        say("auth-message", "");
+        return;
+      }
       showApp(true);
       await refreshAccount();
     } finally {
@@ -230,6 +239,67 @@
       await handleSession(data.session);
     } catch (error) {
       say("auth-message", error.message || "Sign-in failed. Please try again.", true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("forgot-password-button").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    if (!email || !email.includes("@")) {
+      say("auth-message", "Enter your account email address first.", true);
+      $("email").focus();
+      return;
+    }
+    const button = $("forgot-password-button");
+    button.disabled = true;
+    say("auth-message", "Sending password-reset email…");
+    try {
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) {
+        say("auth-message", error.message, true);
+        return;
+      }
+      say("auth-message", "If an account exists for that email, a password-reset link has been sent. Check your inbox and spam folder.");
+    } catch (error) {
+      say("auth-message", error.message || "Could not send the password-reset email.", true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("password-reset-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const password = $("new-account-password").value;
+    const confirmation = $("confirm-account-password").value;
+    if (password.length < 12) {
+      say("password-reset-message", "Use a password with at least 12 characters.", true);
+      return;
+    }
+    if (password !== confirmation) {
+      say("password-reset-message", "The passwords do not match.", true);
+      return;
+    }
+    const button = $("save-new-password-button");
+    button.disabled = true;
+    say("password-reset-message", "Updating your password…");
+    try {
+      const { error } = await client.auth.updateUser({ password });
+      if (error) {
+        say("password-reset-message", error.message, true);
+        return;
+      }
+      await client.auth.signOut();
+      recoveryMode = false;
+      $("password-reset-panel").classList.add("hidden");
+      $("login-form").classList.remove("hidden");
+      $("forgot-password-button").classList.remove("hidden");
+      $("password-reset-form").reset();
+      say("auth-message", "Your password has been changed. You can now sign in with your new password.");
+      await handleSession(null);
+    } catch (error) {
+      say("password-reset-message", error.message || "Could not update the password.", true);
     } finally {
       button.disabled = false;
     }
@@ -297,13 +367,9 @@
     }
   });
 
-  const withdrawalNotice = "Deposit and transfer services are currently undergoing development. For more information, please contact our customer support team.";
   $("withdraw-form").addEventListener("submit", event => {
     event.preventDefault();
-    say("withdraw-message", withdrawalNotice);
-  });
-  $("withdraw-form").querySelector('button[type="submit"]').addEventListener("click", () => {
-    say("withdraw-message", withdrawalNotice);
+    say("withdraw-message", "Deposit and transfer services are currently undergoing development. For more information, please contact our customer support team.");
   });
 
   $("transfer-form").addEventListener("submit", async event => {
@@ -475,7 +541,13 @@
   $("print-receipt").addEventListener("click", () => window.print());
   $("close-receipt").addEventListener("click", closeReceipt);
 
-  client.auth.onAuthStateChange((_event, session) => {
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      recoveryMode = true;
+      $("password-reset-panel").classList.remove("hidden");
+      $("login-form").classList.add("hidden");
+      $("forgot-password-button").classList.add("hidden");
+    }
     setTimeout(() => handleSession(session), 0);
   });
 

@@ -51,6 +51,21 @@
           </label>
           <button id="login-button" class="button button-primary button-wide" type="submit">Sign in securely <span>→</span></button>
         </form>
+        <button id="forgot-password-button" class="receipt-link" type="button">Forgot your password?</button>
+        <section id="password-reset-panel" class="hidden" aria-live="polite">
+          <h3>Choose a new password</h3>
+          <p class="muted">Enter a new password for your account. Use at least 12 characters.</p>
+          <form id="password-reset-form" class="form-stack">
+            <label>New password
+              <input id="new-account-password" type="password" autocomplete="new-password" minlength="12" placeholder="At least 12 characters" required>
+            </label>
+            <label>Confirm new password
+              <input id="confirm-account-password" type="password" autocomplete="new-password" minlength="12" placeholder="Re-enter new password" required>
+            </label>
+            <button id="save-new-password-button" class="button button-primary button-wide" type="submit">Save new password</button>
+          </form>
+          <p id="password-reset-message" class="message" role="status" aria-live="polite"></p>
+        </section>
         <p id="auth-message" class="message" role="status" aria-live="polite"></p>
         <div class="auth-foot"><span class="tiny-dot"></span> Secure sign-in powered by Supabase authentication</div>
         <div class="support-contact"><strong>Need assistance?</strong><span>Contact customer support:</span><a href="mailto:privatebankglobal@gmail.com?subject=GLOBAL%20PRIVATE%20BANK%20Customer%20Support">privatebankglobal@gmail.com</a></div>

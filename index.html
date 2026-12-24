@@ -1,92 +1,211 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#08172b">
-<title>GLOBAL PRIVATE BANK | Account Portal</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08172b">
+  <meta name="description" content="GLOBAL PRIVATE BANK account portal">
+  <title>GLOBAL PRIVATE BANK | Private Account Portal</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand"><div class="monogram">G</div><div><strong>GLOBAL PRIVATE BANK</strong><small>PRIVATE ACCOUNT PORTAL</small></div></div>
-  <div class="top-actions"><span id="session-label">Secure account portal</span><button id="logout" class="outline hidden">Sign out</button></div>
-</header>
-<main class="container">
-  <div class="disclosure"><b>Prototype disclosure:</b> GPB is currently a software simulator. Balances and credits are illustrative only. No deposits are held and no real transfers or withdrawals are made.</div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Global Private Bank home">
+      <span class="brand-mark">G</span>
+      <span class="brand-copy"><strong>GLOBAL PRIVATE BANK</strong><small>PRIVATE ACCOUNT PORTAL</small></span>
+    </a>
+    <div class="top-actions">
+      <span id="session-label" class="session-label">Secure account portal</span>
+      <button id="logout" class="button button-outline hidden" type="button">Sign out</button>
+    </div>
+  </header>
 
-  <section id="auth-view" class="auth-layout">
-    <div class="intro"><p class="eyebrow">PRIVATE BANKING EXPERIENCE</p><h1>Clarity, security<br>and control.</h1><p>Access your account portal or sign in to the private administration area.</p><div class="gold-rule"></div><p class="tiny">Navy blue &amp; gold · Secure sign-in powered by Supabase</p></div>
-    <div class="card auth-card">
-      <h2>Sign in</h2><p class="muted">Use the email address and password associated with your account.</p>
-      <form id="login-form">
-        <label>Email address<input id="email" type="email" autocomplete="username" required></label>
-        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
-        <button class="primary full" type="submit">Sign in securely</button>
-      </form>
-      <p class="tiny muted">Customer accounts are created by an authorised administrator. Contact the platform through its independently verified support channel if you need access.</p>
-      <p id="auth-message" class="message" role="status"></p>
-    </div>
-  </section>
-
-  <section id="app-view" class="hidden">
-    <div class="page-heading"><div><p class="eyebrow">ACCOUNT OVERVIEW</p><h1 id="welcome">Welcome</h1><p class="muted">Your account information and service requests.</p></div><span class="secure-tag">◆ Secure session</span></div>
-    <div class="dashboard-grid">
-      <article class="balance-card">
-        <p class="eyebrow light">SIMULATED ACCOUNT BALANCE</p><div class="balance" id="balance">$0.00</div>
-        <p class="light-sub">Illustrative ledger balance only · Not money held on deposit</p>
-        <div class="account-meta"><div>ACCOUNT REFERENCE<strong id="account-number">Not assigned</strong></div><div>ACCOUNT STATUS<strong id="account-status">—</strong></div></div>
-      </article>
-      <article class="card">
-        <h2>Account services</h2>
-        <div class="service"><span class="service-icon">⇧</span><div><b>Transfer request</b><small>Submit a request for review; no funds move.</small></div></div>
-        <div class="service"><span class="service-icon">▤</span><div><b>Activity and ledger</b><small>Review recorded account entries.</small></div></div>
-        <div class="service"><span class="service-icon">◇</span><div><b>Verification</b><small>Follow genuine identity and security checks.</small></div></div>
-      </article>
-    </div>
-    <div class="content-grid">
-      <article class="card">
-        <div class="card-head"><h2>Transfer request</h2><span class="pill">Request only</span></div>
-        <form id="transfer-form">
-          <label>Beneficiary name<input id="beneficiary" required maxlength="100"></label>
-          <label>Beneficiary account / reference<input id="beneficiary-ref" required maxlength="120"></label>
-          <div class="two"><label>Amount<input id="transfer-amount" type="number" min="0.01" step="0.01" required></label><label>Currency<select id="currency"><option>USD</option><option>GHS</option><option>EUR</option><option>GBP</option><option>NGN</option></select></label></div>
-          <label>Reason / note<textarea id="transfer-note" rows="2" maxlength="300"></textarea></label>
-          <button class="primary" type="submit">Submit transfer request</button>
-        </form><p id="transfer-message" class="message" role="status"></p>
-      </article>
-      <article class="card">
-        <h2>Recent account activity</h2><div id="ledger-list" class="empty">No ledger activity recorded.</div>
-        <h2 class="spaced">Your transfer requests</h2><div id="transfer-list" class="empty">No transfer requests.</div>
-      </article>
-    </div>
-    <section id="admin-panel" class="card admin hidden">
-      <div class="card-head"><div><p class="eyebrow">RESTRICTED AREA</p><h2>Administrator console</h2></div><span class="pill gold-pill">Admin access</span></div>
-      <p class="muted">Create customer accounts and record simulation-only credits. These controls do not accept or move real money.</p>
-      <div class="content-grid">
-        <form id="create-customer-form">
-          <h3>Create customer login</h3>
-          <label>Customer full name<input id="new-name" required maxlength="120"></label>
-          <label>Customer email<input id="new-email" type="email" required></label>
-          <label>Temporary setup password<input id="new-password" type="password" minlength="12" required><small class="hint">Use a strong one-time password and arrange secure reset. Never send credentials in plain text.</small></label>
-          <button class="primary" type="submit">Create customer account</button>
-          <p id="create-message" class="message" role="status"></p>
-        </form>
-        <form id="credit-form">
-          <h3>Add simulated credit</h3>
-          <label>Customer account<select id="credit-account" required><option value="">Choose an account</option></select></label>
-          <label>Amount<input id="credit-amount" type="number" min="0.01" step="0.01" required></label>
-          <label>Currency<select id="credit-currency"><option>USD</option><option>GHS</option><option>EUR</option><option>GBP</option><option>NGN</option></select></label>
-          <label>Reason<input id="credit-note" maxlength="200" required></label>
-          <button class="gold-button" type="submit">Record simulated credit</button>
-          <p id="credit-message" class="message" role="status"></p>
-        </form>
+  <main class="shell">
+    <section id="auth-view" class="auth-layout">
+      <div class="hero-copy">
+        <p class="eyebrow">PRIVATE BANKING, REIMAGINED</p>
+        <h1>Confidence in<br><em>every detail.</em></h1>
+        <p class="hero-description">A refined account experience with clear account information, transaction history and secure access.</p>
+        <div class="hero-rule"></div>
+        <div class="hero-points">
+          <span><b>01</b> Secure account access</span>
+          <span><b>02</b> Clear transaction records</span>
+          <span><b>03</b> Personal account overview</span>
+        </div>
       </div>
-      <div class="admin-list"><h3>Customer accounts</h3><div id="customer-list" class="empty">Loading accounts…</div></div>
+
+      <div class="auth-card panel">
+        <div class="auth-card-top"><span class="eyebrow">WELCOME BACK</span><span class="lock-mark">⌑</span></div>
+        <h2>Sign in to your account</h2>
+        <p class="muted">Enter the email and password registered to your account.</p>
+        <form id="login-form" class="form-stack">
+          <label>Email address
+            <input id="email" type="email" autocomplete="username" placeholder="name@example.com" required>
+          </label>
+          <label>Password
+            <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          </label>
+          <button id="login-button" class="button button-primary button-wide" type="submit">Sign in securely <span>→</span></button>
+        </form>
+        <p id="auth-message" class="message" role="status" aria-live="polite"></p>
+        <div class="auth-foot"><span class="tiny-dot"></span> Secure sign-in powered by Supabase authentication</div>
+        <div class="support-contact"><strong>Need assistance?</strong><span>Contact customer support:</span><a href="mailto:privatebankglobal@gmail.com?subject=GLOBAL%20PRIVATE%20BANK%20Customer%20Support">privatebankglobal@gmail.com</a></div>
+      </div>
     </section>
-  </section>
-  <div id="global-message" class="global-message" role="status"></div>
-</main>
-<footer>© <span id="year"></span> GLOBAL PRIVATE BANK · Software prototype · Not a bank or deposit-taking institution</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script><script src="app.js"></script>
-</body></html>
+
+    <section id="app-view" class="hidden">
+      <div class="welcome-row">
+        <div>
+          <p class="eyebrow">YOUR PRIVATE BANKING SPACE</p>
+          <h1 id="welcome">Welcome</h1>
+          <p class="muted">Review your account, recent activity and account services.</p>
+        </div>
+        <div class="welcome-meta"><span class="live-dot"></span><span>Secure session</span><small id="profile-email"></small></div>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="balance-panel">
+          <div class="balance-panel-top">
+            <div><p class="eyebrow eyebrow-light">TOTAL ACCOUNT BALANCE</p><p class="balance-caption">Account balance</p></div>
+            <span class="balance-chip">ACCOUNT OVERVIEW</span>
+          </div>
+          <div id="balance" class="balance-value">$0.00</div>
+          <div class="balance-bottom">
+            <div><small>ACCOUNT REFERENCE</small><strong id="account-number">Not assigned</strong></div>
+            <div><small>ACCOUNT STATUS</small><strong id="account-status">—</strong></div>
+            <div><small>CURRENCY</small><strong id="account-currency">USD</strong></div>
+          </div>
+          <div class="balance-watermark">GPB</div>
+        </article>
+
+        <article class="quick-panel panel">
+          <div class="section-heading"><div><p class="eyebrow">ACCOUNT TOOLS</p><h2>Quick services</h2></div><span class="heading-icon">✦</span></div>
+          <div class="quick-actions">
+            <button class="quick-action" type="button" data-scroll="deposit-card"><span class="quick-icon">＋</span><span><b>Deposit</b><small>Account funding</small></span><span class="quick-arrow">↗</span></button>
+            <button class="quick-action" type="button" data-scroll="transfer-card"><span class="quick-icon">⇄</span><span><b>Transfer</b><small>Submit a request</small></span><span class="quick-arrow">↗</span></button>
+            <button class="quick-action" type="button" data-scroll="withdraw-card"><span class="quick-icon">↓</span><span><b>Withdraw</b><small>Withdrawal service</small></span><span class="quick-arrow">↗</span></button>
+            <button class="quick-action" type="button" id="download-statement"><span class="quick-icon">▤</span><span><b>Statement</b><small>Download activity</small></span><span class="quick-arrow">↓</span></button>
+          </div>
+        </article>
+      </div>
+
+      <div class="content-grid">
+        <article id="deposit-card" class="panel service-panel">
+          <div class="section-heading"><div><p class="eyebrow">ACCOUNT SERVICES</p><h2>Make a deposit</h2></div><span class="section-icon">＋</span></div>
+          <form id="deposit-form" class="form-stack">
+            <label>Deposit amount
+              <input id="deposit-amount" type="number" min="0.01" max="1000000" step="0.01" placeholder="0.00" required>
+            </label>
+            <label>Currency
+              <select id="deposit-currency"><option value="USD">USD — US Dollar</option><option value="GHS">GHS — Ghana Cedi</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — Pound Sterling</option><option value="NGN">NGN — Nigerian Naira</option></select>
+            </label>
+            <label>Deposit note <span class="optional">Optional</span>
+              <input id="deposit-note" maxlength="160" placeholder="e.g. Personal deposit">
+            </label>
+            <button id="deposit-button" class="button button-gold" type="submit">Create deposit record <span>→</span></button>
+          </form>
+          <p id="deposit-message" class="message" role="status" aria-live="polite"></p>
+        </article>
+
+        <article id="transfer-card" class="panel service-panel">
+          <div class="section-heading"><div><p class="eyebrow">PAYMENT SERVICES</p><h2>Transfer request</h2></div><span class="section-icon">⇄</span></div>
+          <form id="transfer-form" class="form-stack">
+            <label>Beneficiary name<input id="beneficiary" maxlength="100" placeholder="Full beneficiary name" required></label>
+            <label>Beneficiary account / reference<input id="beneficiary-ref" maxlength="120" placeholder="Account or reference" required></label>
+            <div class="form-row">
+              <label>Amount<input id="transfer-amount" type="number" min="0.01" max="1000000" step="0.01" placeholder="0.00" required></label>
+              <label>Currency<select id="currency"><option>USD</option><option>GHS</option><option>EUR</option><option>GBP</option><option>NGN</option></select></label>
+            </div>
+            <label>Payment note <span class="optional">Optional</span><textarea id="transfer-note" rows="2" maxlength="300" placeholder="Add a note"></textarea></label>
+            <button class="button button-primary" type="submit">Submit transfer request <span>→</span></button>
+          </form>
+          <p id="transfer-message" class="message" role="status" aria-live="polite"></p>
+        </article>
+      </div>
+
+      <div class="content-grid withdrawal-grid">
+        <article id="withdraw-card" class="panel service-panel">
+          <div class="section-heading"><div><p class="eyebrow">ACCOUNT SERVICES</p><h2>Withdraw funds</h2></div><span class="section-icon">↓</span></div>
+          <form id="withdraw-form" class="form-stack" novalidate>
+            <label>Withdrawal amount<input id="withdraw-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
+            <label>Currency<select id="withdraw-currency"><option>USD</option><option>GHS</option><option>EUR</option><option>GBP</option><option>NGN</option></select></label>
+            <button class="button button-primary" type="submit">Continue</button>
+          </form>
+          <p id="withdraw-message" class="message" role="status" aria-live="polite"></p>
+        </article>
+      </div>
+
+      <div class="content-grid lower-grid">
+        <article class="panel activity-panel">
+          <div class="section-heading"><div><p class="eyebrow">ACCOUNT RECORDS</p><h2>Recent transactions</h2></div><span class="section-icon">▤</span></div>
+          <div id="ledger-list" class="activity-list"><div class="empty-state">Your recent transactions will appear here.</div></div>
+        </article>
+        <article class="panel activity-panel">
+          <div class="section-heading"><div><p class="eyebrow">PAYMENT ACTIVITY</p><h2>Transfer requests</h2></div><span class="section-icon">⇄</span></div>
+          <div id="transfer-list" class="activity-list"><div class="empty-state">You have no transfer requests.</div></div>
+        </article>
+      </div>
+
+      <section id="admin-panel" class="panel admin-panel hidden">
+        <div class="section-heading"><div><p class="eyebrow">RESTRICTED ACCESS</p><h2>Administrator console</h2><p class="muted">Manage customer accounts and portal records.</p></div><span class="admin-badge">ADMIN</span></div>
+        <div class="content-grid admin-grid">
+          <form id="create-customer-form" class="admin-form">
+            <h3>Create customer access</h3>
+            <label>Customer full name<input id="new-name" maxlength="120" required></label>
+            <label>Customer email<input id="new-email" type="email" required></label>
+            <label>Temporary password<input id="new-password" type="password" minlength="12" required><small class="hint">Use a unique temporary password and arrange a secure password change.</small></label>
+            <button class="button button-primary" type="submit">Create customer account</button>
+            <p id="create-message" class="message" role="status"></p>
+          </form>
+          <form id="credit-form" class="admin-form">
+            <h3>Administrator credit entry</h3>
+            <p class="muted">For internal portal records only.</p>
+            <label>Customer account<select id="credit-account" required><option value="">Choose an account</option></select></label>
+            <label>Amount<input id="credit-amount" type="number" min="0.01" max="100000000" step="0.01" required></label>
+            <label>Currency<select id="credit-currency"><option>USD</option><option>GHS</option><option>EUR</option><option>GBP</option><option>NGN</option></select></label>
+            <label>Reason<input id="credit-note" maxlength="200" required></label>
+            <button class="button button-gold" type="submit">Record admin credit</button>
+            <p id="credit-message" class="message" role="status"></p>
+          </form>
+        </div>
+        <div class="admin-directory"><div class="section-heading"><div><p class="eyebrow">ACCOUNT MANAGEMENT</p><h2>Customer directory</h2></div></div><div id="customer-list" class="activity-list"><div class="empty-state">Loading accounts…</div></div></div>
+      </section>
+      <section class="support-panel panel" aria-label="Customer support">
+        <div><p class="eyebrow">WE ARE HERE TO HELP</p><h2>Customer support</h2><p class="muted">For account access or website assistance, email our support team.</p></div>
+        <a class="support-email" href="mailto:privatebankglobal@gmail.com?subject=GLOBAL%20PRIVATE%20BANK%20Customer%20Support">privatebankglobal@gmail.com <span>↗</span></a>
+      </section>
+      <p id="global-message" class="global-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="receipt-view" class="receipt-wrap hidden" aria-live="polite">
+      <article class="receipt-card">
+        <div class="receipt-brand"><span class="brand-mark small-mark">G</span><div><strong>GLOBAL PRIVATE BANK</strong><small>ACCOUNT ACTIVITY RECORD</small></div></div>
+        <div class="receipt-success"><span class="success-check">✓</span><div><strong>RECORD SAVED</strong><small>Activity added to account history</small></div></div>
+        <p class="eyebrow receipt-eyebrow">ACCOUNT ACTIVITY</p>
+        <div id="receipt-amount" class="receipt-amount">$0.00</div>
+        <div class="receipt-rule"></div>
+        <dl class="receipt-details">
+          <div><dt>Transaction type</dt><dd id="receipt-type">Deposit</dd></div>
+          <div><dt>Activity status</dt><dd class="status-success">SAVED</dd></div>
+          <div><dt>Reference number</dt><dd id="receipt-reference">—</dd></div>
+          <div><dt>Account reference</dt><dd id="receipt-account">—</dd></div>
+          <div><dt>Displayed balance</dt><dd id="receipt-balance">—</dd></div>
+          <div><dt>Date &amp; time</dt><dd id="receipt-date">—</dd></div>
+          <div><dt>Description</dt><dd id="receipt-description">—</dd></div>
+        </dl>
+        <p class="receipt-support">Questions about this record? Email <a href="mailto:privatebankglobal@gmail.com?subject=GLOBAL%20PRIVATE%20BANK%20Receipt%20Enquiry">privatebankglobal@gmail.com</a>.</p>
+        <div class="receipt-actions no-print"><button id="print-receipt" class="button button-primary" type="button">Print receipt</button><button id="close-receipt" class="button button-light" type="button">Close</button></div>
+      </article>
+    </section>
+  </main>
+
+  <footer><span>© <span id="year"></span> GLOBAL PRIVATE BANK</span><span>Customer support: <a href="mailto:privatebankglobal@gmail.com">privatebankglobal@gmail.com</a></span></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

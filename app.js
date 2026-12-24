@@ -206,6 +206,14 @@
         return;
       }
       $("session-label").textContent = currentUser.email || "Signed in";
+      if (currentUser.app_metadata?.must_change_password === true) {
+        showApp(true);
+        $("app-view").classList.add("force-password-only");
+        $("force-password-change-panel").classList.remove("hidden");
+        return;
+      }
+      $("app-view").classList.remove("force-password-only");
+      $("force-password-change-panel").classList.add("hidden");
       if (recoveryMode) {
         showApp(false);
         $("password-reset-panel").classList.remove("hidden");
@@ -432,6 +440,82 @@
       say("create-message", "Customer account created. Arrange a secure password change.");
       $("create-customer-form").reset();
       await loadAdmin();
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+
+  $("admin-reset-password-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (currentProfile?.role !== "admin") {
+      say("admin-reset-message", "Administrator access is required.", true);
+      return;
+    }
+    const email = $("reset-customer-email").value.trim().toLowerCase();
+    const newPassword = $("reset-customer-password").value;
+    if (!email || !email.includes("@") || newPassword.length < 12) {
+      say("admin-reset-message", "Enter a valid customer email and a temporary password of at least 12 characters.", true);
+      return;
+    }
+    const button = event.submitter;
+    if (button) button.disabled = true;
+    say("admin-reset-message", "Verifying administrator access and resetting the password…");
+    try {
+      const { data, error } = await client.functions.invoke("admin-reset-customer-password", {
+        body: { email, new_password: newPassword }
+      });
+      if (error) {
+        say("admin-reset-message", error.message || "Password reset failed.", true);
+        return;
+      }
+      if (!data?.success) {
+        say("admin-reset-message", data?.error || "Password reset failed.", true);
+        return;
+      }
+      $("admin-reset-password-form").reset();
+      say("admin-reset-message", "Customer password reset successfully. Share the temporary password through a trusted private channel. The customer should change it immediately after signing in.");
+    } catch (error) {
+      say("admin-reset-message", error.message || "Password reset failed.", true);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+
+  $("force-password-change-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const password = $("force-password-new").value;
+    const confirmation = $("force-password-confirm").value;
+    if (password.length < 12) {
+      say("force-password-message", "Use a password with at least 12 characters.", true);
+      return;
+    }
+    if (password !== confirmation) {
+      say("force-password-message", "The passwords do not match.", true);
+      return;
+    }
+    const button = event.submitter;
+    if (button) button.disabled = true;
+    say("force-password-message", "Updating your password securely…");
+    try {
+      const { data: completion, error: completionError } = await client.functions.invoke("customer-complete-password-change", {
+        body: { new_password: password }
+      });
+      if (completionError || !completion?.success) {
+        say("force-password-message", completionError?.message || completion?.error || "Your password was updated, but account setup could not be completed. Please contact support.", true);
+        return;
+      }
+      $("force-password-change-form").reset();
+      const { data: refreshed, error: refreshError } = await client.auth.refreshSession();
+      if (refreshError) {
+        say("force-password-message", "Your password was updated. Please sign in again with your new password.", true);
+        await client.auth.signOut();
+        return;
+      }
+      $("app-view").classList.remove("force-password-only");
+      $("force-password-change-panel").classList.add("hidden");
+      await handleSession(refreshed.session);
+    } catch (error) {
+      say("force-password-message", error.message || "Could not complete the password change.", true);
     } finally {
       if (button) button.disabled = false;
     }

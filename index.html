@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <style>#app-view.force-password-only > :not(#force-password-change-panel) { display:none !important; } #app-view.force-password-only #force-password-change-panel { display:block !important; }</style>
 </head>
 <body>
   <header class="topbar">
@@ -81,6 +82,17 @@
         </div>
         <div class="welcome-meta"><span class="live-dot"></span><span>Secure session</span><small id="profile-email"></small></div>
       </div>
+
+      <section id="force-password-change-panel" class="panel service-panel hidden" aria-label="Required password change" style="margin:18px 0;">
+        <div class="section-heading"><div><p class="eyebrow">ACCOUNT SECURITY</p><h2>Choose your own password</h2></div><span class="section-icon">⌑</span></div>
+        <p class="muted">Your administrator issued a temporary password. Before accessing your account, create a new private password known only to you.</p>
+        <form id="force-password-change-form" class="form-stack">
+          <label>New password<input id="force-password-new" type="password" minlength="12" autocomplete="new-password" required></label>
+          <label>Confirm new password<input id="force-password-confirm" type="password" minlength="12" autocomplete="new-password" required></label>
+          <button class="button button-primary" type="submit">Save my new password</button>
+        </form>
+        <p id="force-password-message" class="message" role="status" aria-live="polite"></p>
+      </section>
 
       <div class="dashboard-grid">
         <article class="balance-panel">
@@ -175,6 +187,14 @@
             <label>Temporary password<input id="new-password" type="password" minlength="12" required><small class="hint">Use a unique temporary password and arrange a secure password change.</small></label>
             <button class="button button-primary" type="submit">Create customer account</button>
             <p id="create-message" class="message" role="status"></p>
+          </form>
+          <form id="admin-reset-password-form" class="admin-form">
+            <h3>Reset an existing customer password</h3>
+            <p class="muted">Set a temporary password for an existing customer. The customer should sign in and immediately choose a private password using the account security section.</p>
+            <label>Customer email<input id="reset-customer-email" type="email" autocomplete="off" required></label>
+            <label>Temporary password<input id="reset-customer-password" type="password" minlength="12" autocomplete="new-password" required><small class="hint">Use at least 12 characters. Share it only through a trusted private channel.</small></label>
+            <button class="button button-primary" type="submit">Reset customer password</button>
+            <p id="admin-reset-message" class="message" role="status" aria-live="polite"></p>
           </form>
           <form id="credit-form" class="admin-form">
             <h3>Administrator credit entry</h3>

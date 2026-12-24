@@ -20,6 +20,13 @@
     return Number.isNaN(date.getTime()) ? new Date().toLocaleString() : date.toLocaleString();
   };
 
+  function displayTransactionType(value) {
+    const type = String(value || "").trim().toLowerCase();
+    if (type === "simulated_credit") return "Deposit";
+    if (!type) return "Account transaction";
+    return type.replace(/_/g, " ").replace(/\\b\\w/g, char => char.toUpperCase());
+  }
+
   $("year").textContent = new Date().getFullYear();
 
   if (!window.supabase || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
@@ -64,7 +71,7 @@
       return `<div class="activity-row">
         <div class="activity-main">
           <div class="activity-title">${escapeHtml(entry.description || (credit ? "Credit entry" : "Debit entry"))}</div>
-          <div class="activity-sub">${escapeHtml(formatDate(entry.created_at))} · ${escapeHtml(entry.entry_type || "Account entry")}</div>
+          <div class="activity-sub">${escapeHtml(formatDate(entry.created_at))} · ${escapeHtml(displayTransactionType(entry.entry_type || "Account entry"))}</div>
           <button class="receipt-link" type="button" data-receipt-index="${index}">View receipt</button>
         </div>
         <div class="activity-amount ${credit ? "credit-text" : "debit-text"}">${credit ? "+" : "−"}${escapeHtml(money(entry.amount, entry.currency))}</div>
@@ -611,7 +618,7 @@
     if (!entry) return;
     showReceipt({
       id: entry.id,
-      type: entry.entry_type || "Account transaction",
+      type: displayTransactionType(entry.entry_type),
       amount: entry.amount,
       currency: entry.currency,
       reference: makeReference("GPB-TXN", entry.id),
@@ -629,7 +636,7 @@
     ledgerCache.forEach(entry => rows.push([
       formatDate(entry.created_at),
       makeReference("GPB-TXN", entry.id),
-      entry.entry_type || "",
+      displayTransactionType(entry.entry_type),
       entry.description || "",
       entry.direction || "",
       Number(entry.amount || 0).toFixed(2),

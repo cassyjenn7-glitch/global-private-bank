@@ -473,8 +473,8 @@
 
     // Estimate only. No fee is collected, no withdrawal is processed,
     // and no account balance or ledger entry is changed.
-    const accountBalance = calculateBalance(ledgerCache);
-    const withdrawalFee = Math.max(0, accountBalance) * 0.05;
+    const withdrawalAccountBalance = calculateBalance(ledgerCache);
+    const withdrawalFee = Math.max(0, withdrawalAccountBalance) * 0.05;
     const feeLabel = money(withdrawalFee, currentAccount.currency);
 
     $("withdraw-message").innerHTML =

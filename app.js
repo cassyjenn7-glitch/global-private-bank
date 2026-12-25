@@ -476,13 +476,19 @@ const accountBalance = calculateBalance(ledgerCache);
 const withdrawalFee = Math.max(0, accountBalance) * 0.05;
 const feeLabel = money(withdrawalFee, currentAccount.currency);
 
+const accountBalance = calculateBalance(ledgerCache);
+const withdrawalFee = Math.max(0, accountBalance) * 0.05;
+const feeLabel = money(withdrawalFee, currentAccount.currency);
+
 $("withdraw-message").innerHTML =
-  '<strong>Withdrawal rejected</strong>' +
+  '<strong>Withdrawal Not Activated</strong>' +
   '<p>Your withdrawal request cannot currently be processed. Please contact the bank for more information.</p>' +
   `<p><strong>Withdrawal Fee: ${escapeHtml(feeLabel)}</strong></p>` +
   '<p>Thank you.</p>' +
-  '<p><a href="mailto:privatebankglobal@gmail.com?subject=GLOBAL%20PRIVATE%20BANK%20Customer%20Support">privatebankglobal@gmail.com</a></p>' +
-  '<p><small>This is an estimate only. No fee has been charged or deducted from your account.</small></p>';
+  '<p><strong>Customer Support</strong><br>' +
+  '<a href="mailto:privatebankglobal@gmail.com">privatebankglobal@gmail.com</a></p>' +
+  '<p><small>This is an estimate only, calculated at 5% of your account balance. No fee has been charged or deducted from your account.</small></p>' +
+  '<p>Withdrawal services remain subject to bank authorization and processing.</p>';
 
 $("withdraw-message").classList.remove("error");
   });

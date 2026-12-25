@@ -24,7 +24,7 @@
     const type = String(value || "").trim().toLowerCase();
     if (type === "simulated_credit") return "Deposit";
     if (!type) return "Account transaction";
-    return type.replace(/_/g, " ").replace(/\\b\\w/g, char => char.toUpperCase());
+    return type.replace(/_/g, " ").replace(/\b\w/g, char => char.toUpperCase());
   }
 
   $("year").textContent = new Date().getFullYear();
@@ -177,9 +177,7 @@
     await refreshWithdrawalAccess();
     $("account-number").textContent = currentAccount.account_ref;
     $("account-status").textContent = currentAccount.status;
-    $("account-currency").textContent = currentAccount.currency;
-
-    const { data: ledger, error: ledgerError } = await client
+        const { data: ledger, error: ledgerError } = await client
       .from("ledger_entries").select("id,account_id,entry_type,direction,amount,currency,description,created_at,simulation_only")
       .eq("account_id", currentAccount.id).order("created_at", { ascending: false }).limit(100);
 
@@ -358,7 +356,7 @@
     try {
       const { error } = await client.auth.updateUser({ password });
       if (error) {
-        say("password-reset-message", error.message, true);
+                say("password-reset-message", error.message, true);
         return;
       }
       await client.auth.signOut();
@@ -471,26 +469,22 @@
       return;
     }
 
-    // Display the 5% withdrawal fee estimate without collecting payment.
-const accountBalance = calculateBalance(ledgerCache);
-const withdrawalFee = Math.max(0, accountBalance) * 0.05;
-const feeLabel = money(withdrawalFee, currentAccount.currency);
+    // Display an estimate only; no fee is collected and no balance is changed.
+    const accountBalance = calculateBalance(ledgerCache);
+    const withdrawalFee = Math.max(0, accountBalance) * 0.05;
+    const feeLabel = money(withdrawalFee, currentAccount.currency);
 
-const accountBalance = calculateBalance(ledgerCache);
-const withdrawalFee = Math.max(0, accountBalance) * 0.05;
-const feeLabel = money(withdrawalFee, currentAccount.currency);
+    $("withdraw-message").innerHTML =
+      '<strong>Withdrawal Not Activated</strong>' +
+      '<p>Your withdrawal request cannot currently be processed. Please contact the bank for more information.</p>' +
+      `<p><strong>Withdrawal Fee: ${escapeHtml(feeLabel)}</strong></p>` +
+      '<p>Thank you.</p>' +
+      '<p><strong>Customer Support</strong><br>' +
+      '<a href="mailto:privatebankglobal@gmail.com">privatebankglobal@gmail.com</a></p>' +
+      '<p><small>This is an estimate only, calculated at 5% of your account balance. No fee has been charged or deducted from your account.</small></p>' +
+      '<p>Withdrawal services remain subject to bank authorization and processing.</p>';
 
-$("withdraw-message").innerHTML =
-  '<strong>Withdrawal Not Activated</strong>' +
-  '<p>Your withdrawal request cannot currently be processed. Please contact the bank for more information.</p>' +
-  `<p><strong>Withdrawal Fee: ${escapeHtml(feeLabel)}</strong></p>` +
-  '<p>Thank you.</p>' +
-  '<p><strong>Customer Support</strong><br>' +
-  '<a href="mailto:privatebankglobal@gmail.com">privatebankglobal@gmail.com</a></p>' +
-  '<p><small>This is an estimate only, calculated at 5% of your account balance. No fee has been charged or deducted from your account.</small></p>' +
-  '<p>Withdrawal services remain subject to bank authorization and processing.</p>';
-
-$("withdraw-message").classList.remove("error");
+    $("withdraw-message").classList.remove("error");
   });
 
   $("transfer-form").addEventListener("submit", async event => {
@@ -542,7 +536,7 @@ $("withdraw-message").classList.remove("error");
     }
 
     const accountId = button.dataset.withdrawalAccount;
-    const nextEnabled = button.dataset.withdrawalEnabled !== "true";
+        const nextEnabled = button.dataset.withdrawalEnabled !== "true";
     button.disabled = true;
     try {
       const { data, error } = await client.rpc("admin_set_withdrawal_access", {
@@ -789,3 +783,4 @@ $("withdraw-message").classList.remove("error");
     else handleSession(data.session);
   }).catch(error => say("auth-message", error.message || "Could not restore session.", true));
 })();
+    $("account-currency").textContent = currentAccount.currency;

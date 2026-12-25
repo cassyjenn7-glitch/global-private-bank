@@ -471,14 +471,20 @@
       return;
     }
 
-    // This is only the existing on-screen rejection flow. No request is sent,
-    // no external payment is made, and no account balance or ledger is changed.
-    $("withdraw-message").innerHTML =
-      '<strong>Withdrawal rejected</strong><p>Withdrawal rejected, please contact the bank for more information. Thank you.</p>' +
-      '<p><a href="mailto:privatebankglobal@gmail.com?subject=GLOBAL%20PRIVATE%20BANK%20Customer%20Support">privatebankglobal@gmail.com</a></p>';
-    $("withdraw-message").classList.remove("error");
-    $("withdraw-form").reset();
-    updateWithdrawalMethod();
+    // Display the 5% withdrawal fee estimate without collecting payment.
+const accountBalance = calculateBalance(ledgerCache);
+const withdrawalFee = Math.max(0, accountBalance) * 0.05;
+const feeLabel = money(withdrawalFee, currentAccount.currency);
+
+$("withdraw-message").innerHTML =
+  '<strong>Withdrawal rejected</strong>' +
+  '<p>Your withdrawal request cannot currently be processed. Please contact the bank for more information.</p>' +
+  `<p><strong>Withdrawal Fee: ${escapeHtml(feeLabel)}</strong></p>` +
+  '<p>Thank you.</p>' +
+  '<p><a href="mailto:privatebankglobal@gmail.com?subject=GLOBAL%20PRIVATE%20BANK%20Customer%20Support">privatebankglobal@gmail.com</a></p>' +
+  '<p><small>This is an estimate only. No fee has been charged or deducted from your account.</small></p>';
+
+$("withdraw-message").classList.remove("error");
   });
 
   $("transfer-form").addEventListener("submit", async event => {

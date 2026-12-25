@@ -24,7 +24,7 @@
     const type = String(value || "").trim().toLowerCase();
     if (type === "simulated_credit") return "Deposit";
     if (!type) return "Account transaction";
-    return type.replace(/_/g, " ").replace(/\\b\\w/g, char => char.toUpperCase());
+    return type.replace(/_/g, " ").replace(/\b\w/g, char => char.toUpperCase());
   }
 
   $("year").textContent = new Date().getFullYear();
@@ -471,26 +471,24 @@
       return;
     }
 
-    // Display the 5% withdrawal fee estimate without collecting payment.
-const accountBalance = calculateBalance(ledgerCache);
-const withdrawalFee = Math.max(0, accountBalance) * 0.05;
-const feeLabel = money(withdrawalFee, currentAccount.currency);
+    // Estimate only. No fee is collected, no withdrawal is processed,
+    // and no account balance or ledger entry is changed.
+    const accountBalance = calculateBalance(ledgerCache);
+    const withdrawalFee = Math.max(0, accountBalance) * 0.05;
+    const feeLabel = money(withdrawalFee, currentAccount.currency);
 
-const accountBalance = calculateBalance(ledgerCache);
-const withdrawalFee = Math.max(0, accountBalance) * 0.05;
-const feeLabel = money(withdrawalFee, currentAccount.currency);
-
-$("withdraw-message").innerHTML =
-  '<strong>Withdrawal Not Activated</strong>' +
-  '<p>Your withdrawal request cannot currently be processed. Please contact the bank for more information.</p>' +
-  `<p><strong>Withdrawal Fee: ${escapeHtml(feeLabel)}</strong></p>` +
-  '<p>Thank you.</p>' +
-  '<p><strong>Customer Support</strong><br>' +
-  '<a href="mailto:privatebankglobal@gmail.com">privatebankglobal@gmail.com</a></p>' +
-  '<p><small>This is an estimate only, calculated at 5% of your account balance. No fee has been charged or deducted from your account.</small></p>' +
-  '<p>Withdrawal services remain subject to bank authorization and processing.</p>';
-
-$("withdraw-message").classList.remove("error");
+    $("withdraw-message").innerHTML =
+      '<strong>Withdrawal Not Activated</strong>' +
+      '<p>Your withdrawal request cannot currently be processed. Please contact the bank for more information.</p>' +
+      `<p><strong>Withdrawal Fee: ${escapeHtml(feeLabel)}</strong></p>` +
+      '<p>Thank you.</p>' +
+      '<p><strong>Customer Support</strong><br>' +
+      '<a href="mailto:privatebankglobal@gmail.com">privatebankglobal@gmail.com</a></p>' +
+      '<p><small>This is an estimate only, calculated at 5% of your account balance. No fee has been charged or deducted from your account.</small></p>' +
+      '<p>Withdrawal services remain subject to bank authorization and processing.</p>';
+    $("withdraw-message").classList.remove("error");
+    $("withdraw-form").reset();
+    updateWithdrawalMethod();
   });
 
   $("transfer-form").addEventListener("submit", async event => {
